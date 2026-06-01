@@ -51,12 +51,29 @@ def process_batch(batch_df, batch_id):
     if batch_df.isEmpty():
         return
 
-    print(f"\n=== Batch {batch_id} — {batch_df.count()} transactions ===")
+    total = batch_df.count()
+    print(f"\n=== Batch {batch_id} — {total} transactions ===")
 
-    # 1. Sauvegarder les transactions brutes
+    # ── Détection fraudes en temps réel ─────────────────────────────────
+    frauds = batch_df.filter(col("is_fraud") == True)
+    fraud_count = frauds.count()
+
+    if fraud_count > 0:
+        print(f"\n🚨 ALERTE FRAUDE — {fraud_count} transaction(s) suspecte(s) !")
+        print("─" * 60)
+        frauds.select(
+            "transaction_id", "amount", "currency",
+            "transaction_type", "merchant",
+            "customer_country", "merchant_country", "hour"
+        ).show(truncate=False)
+        print("─" * 60)
+    else:
+        print("✅ Aucune fraude détectée dans ce batch")
+
+    # ── Sauvegarder les transactions brutes ──────────────────────────────
     write_to_postgres(batch_df, "transactions_raw")
 
-    # 2. Agrégations globales par fenêtre
+    # ── Agrégations globales ─────────────────────────────────────────────
     agg_df = batch_df.agg(
         count("*").alias("total_transactions"),
         spark_round(sum("amount"), 2).alias("total_amount"),
@@ -64,7 +81,6 @@ def process_batch(batch_df, batch_id):
         spark_round(avg("amount"), 2).alias("avg_amount")
     )
 
-    # Calculer le taux de fraude
     agg_df = agg_df.withColumn(
         "fraud_rate",
         spark_round(col("fraud_count") / col("total_transactions"), 4)
@@ -77,7 +93,7 @@ def process_batch(batch_df, batch_id):
 
     write_to_postgres(agg_df, "transactions_aggregated")
 
-    # 3. Agrégations par type de transaction
+    # ── Agrégations par type ─────────────────────────────────────────────
     type_df = (batch_df
         .groupBy("transaction_type")
         .agg(
@@ -88,10 +104,8 @@ def process_batch(batch_df, batch_id):
 
     write_to_postgres(type_df, "transactions_by_type")
 
-    # Affichage console
-    fraud_count = batch_df.filter(col("is_fraud") == True).count()
-    total = batch_df.count()
-    print(f"Total : {total} | Fraudes : {fraud_count} | Taux : {fraud_count/total*100:.1f}%")
+    # ── Résumé console ───────────────────────────────────────────────────
+    print(f"Total : {total} | Fraudes : {fraud_count} | Taux : {fraud_count/total*100:.1f}% | Inséré dans PostgreSQL ✓")
 
 def run_pipeline():
     """Lance le pipeline Spark Streaming."""
