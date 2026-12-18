@@ -1,6 +1,8 @@
 # 🔄 Financial Transactions Pipeline
 
-Pipeline de données en temps réel pour le monitoring de transactions financières et la détection de fraude. Construit avec Apache Kafka, PySpark, Airflow et PostgreSQL.
+Pipeline de données en temps réel pour le monitoring de transactions financières, avec alerte immédiate sur les transactions frauduleuses. Construit avec Apache Kafka, PySpark Structured Streaming, Airflow, PostgreSQL et Metabase, le tout orchestré avec Docker Compose.
+
+> **Données** : les transactions sont **simulées** par un producteur Python (Faker). 5 % d'entre elles sont générées comme frauduleuses (montants élevés, heures de nuit) et portent le label `is_fraud`. Le pipeline isole ces transactions dans chaque micro-batch, déclenche une alerte et suit le taux de fraude dans le temps.
 
 ## 🌐 Architecture
 
@@ -13,7 +15,8 @@ Producer Python → Kafka → PySpark (micro-batches 30s) → PostgreSQL → Met
 ## 📊 Résultats
 
 - Pipeline traitant **2 transactions/seconde** en temps réel
-- Détection de fraude avec alerting automatique via Airflow
+- Alerte immédiate dans chaque micro-batch PySpark dès qu'une transaction frauduleuse arrive
+- Alerte Airflow si le taux de fraude dépasse 20 %
 - Dashboard Metabase mis à jour toutes les 30 secondes
 - DAG Airflow avec 4 tâches de monitoring et alerting
 
@@ -73,11 +76,12 @@ financial-pipeline/
 ├── airflow/
 │   └── dags/            # DAG de monitoring Airflow
 ├── docker/              # Configuration Docker
-├── data/                # Données locales
-└── notebooks/           # Exploration et analyse
+└── data/                # Données locales (non versionnées)
 ```
 
 ## 📈 Dashboard Metabase
+
+<!-- Ajoute ici une capture : ![Dashboard Metabase](docs/dashboard.png) -->
 
 Le dashboard inclut :
 - **Volume de transactions** par batch (courbe temporelle)
@@ -93,3 +97,13 @@ Le DAG `financial_pipeline` s'exécute toutes les 5 minutes et :
 2. Vérifie la santé de PostgreSQL
 3. Contrôle les métriques du pipeline (alerte si taux de fraude > 20%)
 4. Génère un rapport des dernières 24h
+
+## 🔐 Note sur la configuration
+
+Les identifiants présents dans `docker-compose.yml` et le code (`pipeline123`, `admin/admin`) sont des valeurs de **développement local** uniquement. Pour un déploiement réel, ils doivent être passés par variables d'environnement (fichier `.env`, non versionné).
+
+## 🧭 Pistes d'amélioration
+
+- Remplacer le label simulé par une vraie détection (règles métier puis modèle de machine learning entraîné sur les transactions)
+- Externaliser les identifiants dans un fichier `.env`
+- Ajouter des tests unitaires sur les transformations PySpark

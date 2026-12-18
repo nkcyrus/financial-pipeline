@@ -1,4 +1,3 @@
-@"
 __pycache__/
 *.pyc
 .env
@@ -6,4 +5,3 @@ __pycache__/
 data/
 *.log
 .DS_Store
-"@ | Set-Content .gitignore
