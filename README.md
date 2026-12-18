@@ -81,12 +81,12 @@ financial-pipeline/
 
 ## Dashboard Metabase
 
-<!-- Ajoute ici une capture : ![Dashboard Metabase](docs/dashboard.png) -->
+![Dashboard Metabase](docs/dashboard.jpg)
 
 Le dashboard inclut :
-- **Volume de transactions** par batch (courbe temporelle)
-- **Montant total** par batch (courbe)
-- **Taux de fraude** par batch (camembert)
+- **Volume de transactions** par tranche de 15 minutes (courbe)
+- **Montant total** par tranche de 15 minutes (courbe)
+- **Taux de fraude** par tranche de 15 minutes (courbe)
 - **Total fraudes détectées** (numérique)
 - **Transactions par type** (histogramme)
 
