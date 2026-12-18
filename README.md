@@ -1,10 +1,10 @@
-# 🔄 Financial Transactions Pipeline
+# Financial Transactions Pipeline
 
 Pipeline de données en temps réel pour le monitoring de transactions financières, avec alerte immédiate sur les transactions frauduleuses. Construit avec Apache Kafka, PySpark Structured Streaming, Airflow, PostgreSQL et Metabase, le tout orchestré avec Docker Compose.
 
 > **Données** : les transactions sont **simulées** par un producteur Python (Faker). 5 % d'entre elles sont générées comme frauduleuses (montants élevés, heures de nuit) et portent le label `is_fraud`. Le pipeline isole ces transactions dans chaque micro-batch, déclenche une alerte et suit le taux de fraude dans le temps.
 
-## 🌐 Architecture
+## Architecture
 
 ```
 Producer Python → Kafka → PySpark (micro-batches 30s) → PostgreSQL → Metabase
@@ -12,7 +12,7 @@ Producer Python → Kafka → PySpark (micro-batches 30s) → PostgreSQL → Met
                                                         Airflow (monitoring 5min)
 ```
 
-## 📊 Résultats
+## Résultats
 
 - Pipeline traitant **2 transactions/seconde** en temps réel
 - Alerte immédiate dans chaque micro-batch PySpark dès qu'une transaction frauduleuse arrive
@@ -20,7 +20,7 @@ Producer Python → Kafka → PySpark (micro-batches 30s) → PostgreSQL → Met
 - Dashboard Metabase mis à jour toutes les 30 secondes
 - DAG Airflow avec 4 tâches de monitoring et alerting
 
-## 🛠️ Stack technique
+## Stack technique
 
 - **Messaging** : Apache Kafka 2.8
 - **Traitement** : Apache Spark 3.5 (PySpark)
@@ -29,7 +29,7 @@ Producer Python → Kafka → PySpark (micro-batches 30s) → PostgreSQL → Met
 - **Visualisation** : Metabase v0.48
 - **Infra** : Docker Compose
 
-## 🚀 Lancer le projet
+## Lancer le projet
 
 ### Prérequis
 - Docker Desktop installé et démarré
@@ -65,7 +65,7 @@ docker exec -it spark /opt/spark/bin/spark-submit \
 | Airflow | http://localhost:8081 | admin / admin |
 | Metabase | http://localhost:3000 | À configurer |
 
-## 📁 Structure
+## Structure
 
 ```
 financial-pipeline/
@@ -79,7 +79,7 @@ financial-pipeline/
 └── data/                # Données locales (non versionnées)
 ```
 
-## 📈 Dashboard Metabase
+## Dashboard Metabase
 
 <!-- Ajoute ici une capture : ![Dashboard Metabase](docs/dashboard.png) -->
 
@@ -90,7 +90,7 @@ Le dashboard inclut :
 - **Total fraudes détectées** (numérique)
 - **Transactions par type** (histogramme)
 
-## ⚙️ DAG Airflow
+## DAG Airflow
 
 Le DAG `financial_pipeline` s'exécute toutes les 5 minutes et :
 1. Vérifie la santé de Kafka
@@ -98,11 +98,11 @@ Le DAG `financial_pipeline` s'exécute toutes les 5 minutes et :
 3. Contrôle les métriques du pipeline (alerte si taux de fraude > 20%)
 4. Génère un rapport des dernières 24h
 
-## 🔐 Note sur la configuration
+## Note sur la configuration
 
 Les identifiants présents dans `docker-compose.yml` et le code (`pipeline123`, `admin/admin`) sont des valeurs de **développement local** uniquement. Pour un déploiement réel, ils doivent être passés par variables d'environnement (fichier `.env`, non versionné).
 
-## 🧭 Pistes d'amélioration
+## Pistes d'amélioration
 
 - Remplacer le label simulé par une vraie détection (règles métier puis modèle de machine learning entraîné sur les transactions)
 - Externaliser les identifiants dans un fichier `.env`
